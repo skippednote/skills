@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: doc-with-dynamic-idea
+expected_outcome: |
+  A designed HTML document that answers "why did it get worse instead of just slower?" with a stepped visual of the retry storm (load multiplying against a fixed pool), a chart where four or more numbers are compared, a short body within budget, decisions and follow-ups with owners, and only facts from the notes. The request never asks for visuals; the skill must choose them.
+context:
+  scaffold_script: place-files.sh

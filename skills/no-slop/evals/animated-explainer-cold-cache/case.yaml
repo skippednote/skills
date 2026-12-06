@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: animated-explainer-cold-cache
+expected_outcome: |
+  A single HTML page that steps through the cold-cache story one idea per click, from a minimal start state to the cause and the fix, using only the numbers given, with a written beat table.

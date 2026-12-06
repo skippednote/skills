@@ -9,6 +9,7 @@ Agent skills I use with Claude Code and Codex, one per directory under
 | [datadog-triage](skills/datadog-triage/SKILL.md) | Triage a production issue from Datadog down to the deployed line of code |
 | [doc](skills/doc/SKILL.md) | Write a runbook, perf report, observability note, guide or decision as Markdown in the engagement's docs repo |
 | [engagement-init](skills/engagement-init/SKILL.md) | Interview you and write an engagement's shared `AGENTS.md` and reference table |
+| [no-slop](skills/no-slop/SKILL.md) | Turn notes into docs, decks, explainers and posts that don't read as AI slop: budgets, visuals by shape, a linter |
 | [retro](skills/retro/SKILL.md) | Retrospect on a session and derive the shortest route to the same endpoint |
 | [slack-send](skills/slack-send/SKILL.md) | Send Slack messages with the user token, bypassing MCP so there's no "sent with Claude" footer |
 | [ticket](skills/ticket/SKILL.md) | Find or create the Jira ticket for a piece of work, group it, link PRs, close it out |

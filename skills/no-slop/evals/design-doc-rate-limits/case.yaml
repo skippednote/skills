@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-doc-rate-limits
+expected_outcome: |
+  A design doc with the problem and proposal at the top, usage (what a client sees) before internals, goals/non-goals, each decision with its why and rejected alternatives, open questions explicit, terms explained for a newcomer, and only numbers from the notes.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: talk-deck-from-braindump
+expected_outcome: |
+  An HTML deck with few words per slide, headlines that tell the on-call story as claims, speaker notes carrying the words, only facts from notes.md, the unverified quote not presented as exact, alternative plots considered, and a handover of decisions the speaker should own.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{Title in two to four words}}</title>
+<!--
+  no-slop document template. Copy this file, replace every {{...}}, delete what you do not use.
+  Rules that the layout is built around (see SKILL.md and references/page-layout.md):
+  - The body (everything above the appendix) is the budget. Readers stop at the appendix.
+  - One lead paragraph, one drawn diagram, short sections with claim headings.
+  - No file paths or commit hashes in running text; they go in Sources.
+  - One accent colour. Colour means something or is not used.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #fbfaf7; --ink: #1d1d1b; --quiet: #5f5e59; --rule: #e4e1da;
+  --accent: #c2410c; --accent-tint: #fdeee6; --good: #15803d; --warn: #b45309;
+  --code-bg: #f1efe9; --measure: 680px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #161614; --ink: #ecebe6; --quiet: #a3a29b; --rule: #2d2c29;
+    --accent: #fb923c; --accent-tint: #2a1a10; --good: #4ade80; --warn: #fbbf24; --code-bg: #22211e;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #161614; --ink: #ecebe6; --quiet: #a3a29b; --rule: #2d2c29;
+  --accent: #fb923c; --accent-tint: #2a1a10; --good: #4ade80; --warn: #fbbf24; --code-bg: #22211e;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 Inter, system-ui, sans-serif; }
+main { max-width: var(--measure); margin: 0 auto; padding: 56px 16px 96px; }
+.meta { color: var(--quiet); font-size: 14px; margin: 0 0 8px; }
+h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.01em; }
+h2 { font-size: 22px; line-height: 1.3; margin: 48px 0 12px; }
+h3 { font-size: 17px; margin: 28px 0 6px; }
+p { margin: 0 0 14px; }
+.lead { font-size: 19px; line-height: 1.55; }
+.lead strong { font-weight: 600; }
+code { font: 14px/1.4 "JetBrains Mono", ui-monospace, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 14px/1.5 "JetBrains Mono", ui-monospace, monospace; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 20px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--quiet); font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+.table-wrap { overflow-x: auto; }
+figure { margin: 24px 0 28px; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--quiet); font-size: 14px; margin-top: 8px; }
+.decision { border-left: 3px solid var(--rule); padding: 2px 0 2px 16px; margin: 0 0 18px; }
+.decision h3 { margin-top: 0; }
+.decision .rejected { color: var(--quiet); font-size: 15px; }
+.callout { background: var(--accent-tint); border-radius: 8px; padding: 14px 16px; margin: 0 0 20px; }
+details.appendix { margin-top: 56px; border-top: 1px solid var(--rule); padding-top: 12px; }
+details.appendix > summary { cursor: pointer; font-size: 22px; font-weight: 600; padding: 12px 0; list-style: none; }
+details.appendix > summary::after { content: " +"; color: var(--quiet); font-weight: 400; }
+details.appendix[open] > summary::after { content: " –"; }
+.sources { font-size: 14px; color: var(--quiet); }
+.sources li { margin-bottom: 4px; }
+/* Stepped figure: elements with data-step="n" appear at click n and stay; data-only="n" shows only at click n. */
+.stepper { border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 12px; cursor: pointer; outline: none; }
+.stepper:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.stepper [data-step], .stepper [data-only] { transition: opacity 280ms ease-out; }
+.stepper .hidden-step { opacity: 0; }
+.stepper .captions { list-style: none; margin: 12px 0 0; padding: 0; min-height: 3.2em; }
+.stepper .captions li { display: none; font-size: 15px; }
+.stepper .captions li.current { display: block; }
+.stepper .controls { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--quiet); }
+.stepper .controls button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.stepper .controls button:disabled { opacity: 0.35; cursor: default; }
+.figure-scroll { overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { .stepper [data-step], .stepper [data-only] { transition: none; } }
+@media (max-width: 560px) { body { font-size: 16px; } h1 { font-size: 27px; } .lead { font-size: 17px; } main { padding-top: 32px; } .figure-scroll svg { min-width: 640px; } }
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  details.appendix { break-before: page; }
+  details.appendix > summary::after { content: ""; }
+  a { color: inherit; }
+  .stepper .hidden-step { opacity: 1 !important; }
+  .stepper .captions li { display: list-item !important; list-style: decimal inside; }
+  .stepper .controls { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="meta">{{Status, e.g. Draft for review}} · {{Date}} · {{Author}}</p>
+  <h1>{{Title: the claim or the proposal, not the topic}}</h1>
+
+  <!-- LEAD: the problem in two sentences, then the proposal. A reader who stops here knows what and why. -->
+  <p class="lead">{{Problem. Proposal.}}</p>
+
+  <!-- DIAGRAM: drawn inline SVG, viewBox width 760, plain shapes and text using the CSS variables
+       (fill="var(--ink)", stroke="var(--quiet)", accent only for the one thing that matters). -->
+  <figure>
+    {{<svg viewBox="0 0 760 H" role="img" aria-label="...">...</svg>}}
+    <figcaption>{{One sentence: what the picture shows.}}</figcaption>
+  </figure>
+
+  <!-- STEPPED FIGURE: for anything that happens over time (a request's path, a burst, a failure, before/after).
+       Plan the beat table first. Step 0 is the start state (almost empty); one new thing per click.
+       data-step="n": appears at click n and stays. data-only="n": shown only at click n (rings, highlights).
+       One caption <li> per step, starting with step 0. Delete this block if no idea has a time shape. -->
+  <figure class="stepper" tabindex="0" aria-label="{{What the steps show}}">
+    <div class="figure-scroll">
+      {{<svg viewBox="0 0 760 H" role="img" aria-label="...">
+        <g>start state</g>
+        <g data-step="1">appears at click 1</g>
+        <circle data-only="2" ... />  (a ring shown only at click 2)
+      </svg>}}
+    </div>
+    <ol class="captions">
+      <li>{{Step 0 caption: the start state}}</li>
+      <li>{{Step 1 caption: one new thing the reader can now know}}</li>
+    </ol>
+    <div class="controls"><button type="button" data-prev>Back</button><span data-count></span><button type="button" data-next>Next</button><span>click or use arrow keys</span></div>
+  </figure>
+
+  <h2>{{Claim heading, e.g. "The app never sees the secret or chooses the diver"}}</h2>
+  <p>{{Short paragraphs, at most three sentences each.}}</p>
+
+  <h2>{{What changes, for whom}}</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>For</th><th>What changes</th></tr></thead>
+    <tbody><tr><td>{{Reader}}</td><td>{{Change}}</td></tr></tbody>
+  </table></div>
+
+  <h2>Decisions</h2>
+  <div class="decision">
+    <h3>{{Decision, stated as a claim}}</h3>
+    <p>{{Why, in one or two sentences.}}</p>
+    <p class="rejected">Rejected: {{alternative}}, because {{reason}}.</p>
+  </div>
+
+  <h2>Risks and trade-offs</h2>
+  <ul><li>{{Risk and what limits it.}}</li></ul>
+
+  <h2>To agree</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Question or value</th><th>Who decides</th><th>Blocks</th></tr></thead>
+    <tbody><tr><td>{{Question}}</td><td>{{Owner}}</td><td>{{What waits on it}}</td></tr></tbody>
+  </table></div>
+
+  <!-- APPENDIX: reference detail for builders. Closed by default; printed on its own page. -->
+  <details class="appendix">
+    <summary>Appendix</summary>
+    <h3>{{Settings, timings, full tables, current-system detail}}</h3>
+    <p>{{...}}</p>
+    <h3>Sources</h3>
+    <ul class="sources"><li>{{file path at commit, ticket, link}}</li></ul>
+  </details>
+</main>
+<script>
+// Stepped figures: one state machine per .stepper. Keep this script as it is.
+document.querySelectorAll('.stepper').forEach(function (fig) {
+  var caps = fig.querySelectorAll('.captions li');
+  var last = Math.max(caps.length - 1, 0);
+  var step = 0;
+  var prev = fig.querySelector('[data-prev]'), next = fig.querySelector('[data-next]'), count = fig.querySelector('[data-count]');
+  function show() {
+    fig.querySelectorAll('[data-step]').forEach(function (el) { el.classList.toggle('hidden-step', Number(el.getAttribute('data-step')) > step); });
+    fig.querySelectorAll('[data-only]').forEach(function (el) { el.classList.toggle('hidden-step', Number(el.getAttribute('data-only')) !== step); });
+    caps.forEach(function (li, i) { li.classList.toggle('current', i === step); });
+    if (count) count.textContent = (step + 1) + ' / ' + (last + 1);
+    if (prev) prev.disabled = step === 0;
+    if (next) next.disabled = step === last;
+  }
+  function go(d) { step = Math.min(last, Math.max(0, step + d)); show(); }
+  fig.addEventListener('click', function (e) {
+    if (e.target.closest('[data-prev]')) { go(-1); return; }
+    if (e.target.closest('[data-next]')) { go(1); return; }
+    go(step === last ? -last : 1);
+  });
+  fig.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+  show();
+});
+</script>
+</body>
+</html>

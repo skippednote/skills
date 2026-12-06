@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: deslop-existing-draft
+expected_outcome: |
+  A shorter, plain rewrite that keeps every fact, adds none, opens with the concrete news, and has no slop patterns.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: launch-blog-post
+expected_outcome: |
+  A plain engineer-to-engineer launch post that leads with the merge-order idea, uses only facts from the notes, states limitations plainly, has no recap closing, plus a handover of lines the author should rewrite in their own voice.
+context:
+  scaffold_script: place-files.sh

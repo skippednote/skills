@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: explainer-video-script
+expected_outcome: |
+  A scene-by-scene script with on-screen and narration columns, about 200 words of narration, one idea per scene, jargon defined or avoided, no invented facts, ending on what the salesperson can now do.

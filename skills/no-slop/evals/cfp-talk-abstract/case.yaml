@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: cfp-talk-abstract
+expected_outcome: |
+  A title and a sub-250-word abstract that leads with the claim (the check, not the template, is the right unit), uses only the notes' numbers, gives alternative titles or openings, and hands back the lines that need the speaker's own voice.
+context:
+  scaffold_script: place-files.sh

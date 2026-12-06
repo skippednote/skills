@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: incident-summary-email
+expected_outcome: |
+  A short email that leads with the customer impact (no customer received a wrong invoice), explains cause and fix in plain words for non-engineers, lists follow-ups with owners and dates as given, and invents nothing.
+context:
+  scaffold_script: place-files.sh
