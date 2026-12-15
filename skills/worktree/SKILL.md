@@ -12,6 +12,16 @@ in seconds and costs almost no disk. Remove clones with `clove remove`. A repo
 needs `clove init` once before its first clone. This holds for every mode
 below and for any worktree made inside a workstream later.
 
+Clones live beside the repo they come from, never inside the workstream
+folder: a repo at `~/Code/<area>/<repo>` gets its clones under
+`~/Code/<area>/worktree/<repo>/` (`~/Code/work/bott` →
+`~/Code/work/worktree/bott/<clone>`). clove puts them there itself
+(`clone_root = "{repo_parent}/worktree/{repo}"` in
+`~/.config/clove/config.toml`), so never pass `--path`. If `clove config get
+clone_root -C <repo>` shows anything else, stop and say so. The checkout is a
+folder inside the clone (`…/<clone>/<repo>`): take its path from `clove new
+--json` or `clove path <clone>`, never build it by hand.
+
 One folder per piece of work. Every session for it starts in that folder, so
 `claude --continue` there resumes this work and nothing else, and the context
 files carry over to anyone (or any session) picking it up later.
@@ -21,7 +31,7 @@ files carry over to anyone (or any session) picking it up later.
 ├── CLAUDE.md     brief: ticket, goal, repos/branches, decisions, state, next steps
 ├── LOG.md        dated entries, newest last
 ├── artifacts/    query results, drafts, plans, screenshots, scripts
-└── repos/<repo>/ clove clone (worktree) per repo
+└── repos/<repo>  symlink to that repo's clone checkout
 ```
 
 `CLAUDE.md` loads automatically there; the engagement's shared rules load above
@@ -81,12 +91,14 @@ not given is asked.
      checks out an existing branch and ignores `--base`) or rename.
    - Golden image: if `clove status -C <root>/<repo>` shows none, put
      `clove init -C <root>/<repo>` in the plan first.
-   - Plan the command (clove fetches the base itself):
+   - Plan the commands (clove fetches the base itself):
      ```sh
-     clove new <branch> -C <root>/<repo> -n <slug> --base origin/<base> --path <ws>/<slug>/repos/<repo> --no-cd
+     clove new <branch> -C <root>/<repo> -n <slug> --base origin/<base> --no-cd --json
+     ln -s <checkout path from the JSON> <ws>/<slug>/repos/<repo>
      ```
-     The clone name (`-n`) is what `clove remove` takes later; record it in
-     the brief's Repos table.
+     The clone lands at `<repo parent>/worktree/<repo>/<slug>/`; show that
+     path in the plan. The clone name (`-n`) is what `clove remove` takes
+     later; record it and the checkout path in the brief's Repos table.
      Never fall back to `git worktree add`. If clove fails, stop and report
      the error.
    - Repos with a per-checkout local environment (DDEV, docker compose
@@ -100,7 +112,7 @@ not given is asked.
    (`CLAUDE.md`) and first LOG entry as they will be written, and how it will
    be opened. Wait for approval.
 6. **Create.** `mkdir -p` the folder, `artifacts/` and `repos/`; run the
-   clove commands; fill `CLAUDE.md` and `LOG.md` from the templates (first
+   clove commands and link each checkout into `repos/`; fill `CLAUDE.md` and `LOG.md` from the templates (first
    LOG entry: created, with ticket and branches), as approved.
 7. **Open it.** Ask how:
    - a new session, started by the user: give the command
@@ -131,8 +143,9 @@ No slug given: list the workstreams (as `status`) and ask which.
 `new` step 4 for one repo; add it to the brief's Repos table and a LOG entry.
 
 A second worktree of a repo already in the workstream (another PR, a
-promotion, a backsync) goes in `repos/<repo>-<topic>/` (ask for the topic name), clone name `<slug>-<topic>`, and gets its own row in
-the Repos table. Never put a worktree or clone under `artifacts/`. Offer to
+promotion, a backsync) is clone `<slug>-<topic>` (ask for the topic name),
+linked as `repos/<repo>-<topic>`, and gets its own row in the Repos table.
+Never put a worktree, clone or link under `artifacts/`. Offer to
 remove it (`clove remove --keep-branch`) as soon as its PR merges; don't wait
 for `close`.
 
@@ -162,8 +175,9 @@ live. Main checkouts are never touched.
      headRefOid` returns a PR whose head is exactly HEAD (a squash merge). A
      merged PR with a different head is not enough;
    - it holds no ignored `.env*` file (`git status --porcelain --ignored`);
-   - no process is running in its workstream folder
-     (`lsof -d cwd -Fn | grep <folder>`).
+   - no process is running in its workstream folder or in the clone itself
+     (`lsof -d cwd -Fn | grep -e <workstream folder> -e <clone path>`; a
+     shell that entered through `repos/` shows the clone path).
 
    Everything else is kept, with the reason: dirty, not merged, open PR, no
    remote to check against, local env file, live session.
@@ -173,16 +187,17 @@ live. Main checkouts are never touched.
 4. **Remove.** Re-check clean and the same HEAD right before each
    `clove remove -C <root>/<repo> --keep-branch <clone name>` (for a plain
    git worktree, its path; clove removes those too). Never `--force` or `--purge`.
-   Branches are kept.
+   Branches are kept. Then delete the workstream's `repos/` link to it.
 5. **Report**: what was removed, what was kept and why, and which workstreams
    now have no worktrees or only merged ones: offer `close` for those. Add a
    LOG entry to each workstream that lost worktrees and drop their rows from
-   its Repos table.
+   its Repos table. Links in `repos/` whose target is gone are dangling:
+   remove them too and mention it.
 
 ## close `<slug>`
 
-1. Per worktree anywhere under the folder (including any left under
-   `artifacts/`): uncommitted changes, unpushed commits, PR state (`gh pr view
+1. Per worktree the workstream uses (each `repos/` link's target, plus any
+   left under `artifacts/` by older workstreams): uncommitted changes, unpushed commits, PR state (`gh pr view
    <branch>`). Any dirty or unpushed worktree → stop and report; never discard work.
 2. Size up `artifacts/` (`du -sm artifacts/*`):
    - reinstallable or rebuildable folders (`node_modules`, `vendor`, `.next`,
@@ -196,8 +211,9 @@ live. Main checkouts are never touched.
    `--keep-branch` only if the user chose to delete the branch), whether to
    delete the branches (default: keep), and the move to the archive.
 4. On approval run the accepted items, then move the context to
-   `<ws>/_archive/<slug>/` (`CLAUDE.md`, `LOG.md`, `artifacts/`; the now-empty
-   `repos/` goes).
+   `<ws>/_archive/<slug>/` (`CLAUDE.md`, `LOG.md`, `artifacts/`; `repos/` and
+   its links go; a link to a clone the user chose to keep is just dropped, the
+   clone stays).
 
 ## Working inside a workstream
 
@@ -215,7 +231,8 @@ These are written into each brief so the session there follows them:
   background is needed.
 - Commits happen inside `repos/<repo>/` on the workstream branch, under that
   repo's rules.
-- Any further worktree is a clove clone (`clove new … --path`), never
+- Any further worktree is a clove clone (`clove new`, no `--path`: it lands
+  under `<repo parent>/worktree/<repo>/`), linked into `repos/`, never
   `git worktree add`.
 - When a PR merges, offer to remove its worktree. When the ticket is closed,
   offer to close the workstream.
