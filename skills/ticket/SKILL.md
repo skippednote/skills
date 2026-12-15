@@ -214,9 +214,9 @@ which status to transition to (list the available transitions).
 Then check for a workstream, if the reference table has a workstreams root:
 `grep -l "<KEY>" <workstreams root>/*/CLAUDE.md`.
 
-- The ticket is that workstream's main ticket: offer `workstream close <slug>`.
+- The ticket is that workstream's main ticket: offer `worktree close <slug>`.
 - The ticket is one of its other tickets and work continues there: offer
-  `workstream sweep <slug>` to drop the worktrees this ticket no longer needs.
+  `worktree sweep <slug>` to drop the worktrees this ticket no longer needs.
 
 If a workstream matched, close-out isn't finished until one of the two has
 run or the user has declined it. No match: nothing more to do.

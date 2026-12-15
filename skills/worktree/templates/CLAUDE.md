@@ -12,9 +12,9 @@
 
 ## Repos
 
-| Repo | Worktree | Branch | Base | Notes |
-|---|---|---|---|---|
-| <repo> | `repos/<repo>` | `<branch>` | `origin/<base>` | <e.g. local environment project name> |
+| Repo | Worktree | Clone | Branch | Base | Notes |
+|---|---|---|---|---|---|
+| <repo> | `repos/<repo>` | `<slug>` | `<branch>` | `origin/<base>` | <e.g. local environment project name> |
 
 ## Decisions
 
@@ -44,5 +44,7 @@
 - <If the engagement has a memory dir:> Saved engagement memory doesn't load
   in this folder. Read `<memory dir>/MEMORY.md` when background is needed.
 - Commit inside `repos/<repo>/` on the branch above, under that repo's rules.
+- Worktrees are clove clones: make any new one with `clove new … --path`,
+  never `git worktree add`; remove with `clove remove --keep-branch <clone>`.
 - When a PR merges, offer to remove its worktree. When the ticket is closed,
-  offer to close this workstream (`workstream close <slug>`).
+  offer to close this workstream (`worktree close <slug>`).

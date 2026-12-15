@@ -13,11 +13,11 @@ Agent skills I use with Claude Code and Codex, one per directory under
 | [retro](skills/retro/SKILL.md) | Retrospect on a session and derive the shortest route to the same endpoint |
 | [slack-send](skills/slack-send/SKILL.md) | Send Slack messages with the user token, bypassing MCP so there's no "sent with Claude" footer |
 | [ticket](skills/ticket/SKILL.md) | Find or create the Jira ticket for a piece of work, group it, link PRs, close it out |
-| [workstream](skills/workstream/SKILL.md) | One folder per piece of work: a worktree per repo, a brief, a log and artifacts |
+| [worktree](skills/worktree/SKILL.md) | One folder per piece of work: a clove worktree per repo, a brief, a log and artifacts |
 
 ## Engagement skills
 
-`ticket`, `doc`, `confluence-sync`, `workstream` and `datadog-triage` work on
+`ticket`, `doc`, `confluence-sync`, `worktree` and `datadog-triage` work on
 any client engagement or multi-repo project. They hold no project-specific
 values: each reads an "Engagement reference" table from the nearest
 `AGENTS.md` above the working directory, which `engagement-init` writes after

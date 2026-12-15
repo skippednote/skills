@@ -36,8 +36,9 @@ do it on an inferred default.
    around our tickets. Ticket keys live in frontmatter only.
 5. **Secrets** stay in the secrets manager named below. Reference item names
    or IDs, never values.
-6. **Multi-repo or multi-session work runs in a workstream.** The `workstream`
-   skill creates `<workstreams root>/<slug>/` with a worktree per repo, a brief
+6. **Multi-repo or multi-session work runs in a workstream.** The `worktree`
+   skill creates `<workstreams root>/<slug>/` with a worktree per repo (a clove
+   clone; never `git worktree add`), a brief
    (`CLAUDE.md`), a `LOG.md` and `artifacts/`. Keep artifacts there, not in the
    scratchpad or `/tmp`.
 
@@ -57,7 +58,7 @@ do it on an inferred default.
 
 ## Engagement reference
 
-The `ticket`, `doc`, `confluence-sync`, `workstream` and `datadog-triage`
+The `ticket`, `doc`, `confluence-sync`, `worktree` and `datadog-triage`
 skills read this table. Leave a value empty rather than guessing; the skill
 will ask for it and offer to fill it in.
 
@@ -92,5 +93,5 @@ will ask for it and offer to fill it in.
 | `ticket` | Starting any new work, linking PRs/docs, closing work out |
 | `doc` | Creating or updating a runbook, perf report, observability note, guide or decision |
 | `confluence-sync` | Publishing a doc to Confluence or checking it's in sync |
-| `workstream` | Spinning up, resuming, listing, sweeping or closing a workstream folder |
+| `worktree` | Spinning up, resuming, listing, sweeping or closing a workstream folder of clove worktrees |
 | `datadog-triage` | An alert, errors, slowness, a trace id, or a Datadog number or health report |

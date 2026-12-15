@@ -1,6 +1,6 @@
 ---
 name: engagement-init
-description: "Set up or update the shared agent rules for a client engagement or multi-repo project: interview the user, then write an AGENTS.md at the engagement root holding the ways of working and the 'Engagement reference' table that the ticket, doc, confluence-sync, workstream and datadog-triage skills read. Use when the user starts a new engagement, says 'set up this engagement/project for agents', asks to add or change an engagement rule or reference value, or when one of those skills reports that no engagement reference exists."
+description: "Set up or update the shared agent rules for a client engagement or multi-repo project: interview the user, then write an AGENTS.md at the engagement root holding the ways of working and the 'Engagement reference' table that the ticket, doc, confluence-sync, worktree and datadog-triage skills read. Use when the user starts a new engagement, says 'set up this engagement/project for agents', asks to add or change an engagement rule or reference value, or when one of those skills reports that no engagement reference exists."
 ---
 
 # Engagement init

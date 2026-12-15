@@ -1,9 +1,16 @@
 ---
-name: workstream
-description: "Spin up, resume, list, sweep or close a workstream: a dedicated folder holding git worktrees of every repo a piece of work touches plus its context files (brief, log, artifacts), so any session can pick the work up. Asks before creating, naming or removing anything. Use when the user says 'spin up a worktree/workstream', starts work spanning several repos or several sessions, wants to pick up or wrap up such work, or asks to clean up merged worktrees. This is the default for any engagement. A client-specific plugin's skill of the same kind (e.g. `<client>:workstream`) applies only when the working directory is inside that client's own folder; anywhere else, use this one."
+name: worktree
+description: "Spin up, resume, list, sweep or close a workstream: a dedicated folder holding a worktree (a clove clone, never `git worktree add`) of every repo a piece of work touches plus its context files (brief, log, artifacts), so any session can pick the work up. Asks before creating, naming or removing anything. Use when the user says 'spin up a worktree/workstream', starts work spanning several repos or several sessions, wants to pick up or wrap up such work, or asks to clean up merged worktrees. This is the default for any engagement. A client-specific plugin's skill of the same kind (e.g. `<client>:worktree` or `<client>:workstream`) applies only when the working directory is inside that client's own folder; anywhere else, use this one."
 ---
 
-# Workstream
+# Worktree
+
+Every worktree is made with [clove](https://clove.fast), always: `clove new`,
+never `git worktree add`. A clove clone is a copy-on-write copy of the repo's
+warmed golden image (dependencies installed, `.env` in place), so it is ready
+in seconds and costs almost no disk. Remove clones with `clove remove`. A repo
+needs `clove init` once before its first clone. This holds for every mode
+below and for any worktree made inside a workstream later.
 
 One folder per piece of work. Every session for it starts in that folder, so
 `claude --continue` there resumes this work and nothing else, and the context
@@ -14,7 +21,7 @@ files carry over to anyone (or any session) picking it up later.
 ├── CLAUDE.md     brief: ticket, goal, repos/branches, decisions, state, next steps
 ├── LOG.md        dated entries, newest last
 ├── artifacts/    query results, drafts, plans, screenshots, scripts
-└── repos/<repo>/ git worktree per repo
+└── repos/<repo>/ clove clone (worktree) per repo
 ```
 
 `CLAUDE.md` loads automatically there; the engagement's shared rules load above
@@ -70,24 +77,30 @@ not given is asked.
      Otherwise show the base in the plan, where the user can change it.
    - Branch: the repo's convention, then the reference table's; otherwise
      propose `<KEY>/<slug>`, or `<slug>` with no ticket, and confirm it. Never an AI-tool prefix such
-     as `claude/` or `codex/`. If the branch exists, ask: reuse it (worktree
-     without `-b`) or rename.
-   - Plan the commands:
+     as `claude/` or `codex/`. If the branch exists, ask: reuse it (`clove new`
+     checks out an existing branch and ignores `--base`) or rename.
+   - Golden image: if `clove status -C <root>/<repo>` shows none, put
+     `clove init -C <root>/<repo>` in the plan first.
+   - Plan the command (clove fetches the base itself):
      ```sh
-     git -C <root>/<repo> fetch origin
-     git -C <root>/<repo> worktree add <ws>/<slug>/repos/<repo> -b <branch> origin/<base>
+     clove new <branch> -C <root>/<repo> -n <slug> --base origin/<base> --path <ws>/<slug>/repos/<repo> --no-cd
      ```
+     The clone name (`-n`) is what `clove remove` takes later; record it in
+     the brief's Repos table.
+     Never fall back to `git worktree add`. If clove fails, stop and report
+     the error.
    - Repos with a per-checkout local environment (DDEV, docker compose
-     project names, fixed ports): the worktree needs its own project name to
+     project names, fixed ports): the clone needs its own project name to
      run beside the main checkout (DDEV: `ddev config
-     --project-name=<repo>-<slug>` inside the worktree). Put the proposed name
-     in the plan and say so in the brief.
+     --project-name=<repo>-<slug>` inside the clone; clove exports
+     `CLOVE_PORT_OFFSET` for ports). Put the proposed name in the plan and say
+     so in the brief.
      Don't start any environment unless asked.
 5. **Show the plan**: folder, per-repo base → branch, the filled brief
    (`CLAUDE.md`) and first LOG entry as they will be written, and how it will
    be opened. Wait for approval.
 6. **Create.** `mkdir -p` the folder, `artifacts/` and `repos/`; run the
-   worktree commands; fill `CLAUDE.md` and `LOG.md` from the templates (first
+   clove commands; fill `CLAUDE.md` and `LOG.md` from the templates (first
    LOG entry: created, with ticket and branches), as approved.
 7. **Open it.** Ask how:
    - a new session, started by the user: give the command
@@ -118,9 +131,10 @@ No slug given: list the workstreams (as `status`) and ask which.
 `new` step 4 for one repo; add it to the brief's Repos table and a LOG entry.
 
 A second worktree of a repo already in the workstream (another PR, a
-promotion, a backsync) goes in `repos/<repo>-<topic>/` (ask for the topic name) and gets its own row in
+promotion, a backsync) goes in `repos/<repo>-<topic>/` (ask for the topic name), clone name `<slug>-<topic>`, and gets its own row in
 the Repos table. Never put a worktree or clone under `artifacts/`. Offer to
-remove it as soon as its PR merges; don't wait for `close`.
+remove it (`clove remove --keep-branch`) as soon as its PR merges; don't wait
+for `close`.
 
 ## status
 
@@ -136,8 +150,10 @@ only those inside `<ws>/<slug>/`). It covers linked worktrees wherever they
 live. Main checkouts are never touched.
 
 1. **Collect.** Per repo with linked worktrees: `git fetch --prune origin`,
-   then `git worktree list --porcelain`. Records whose folder is gone are
-   cleared with `git worktree prune -v` (records only, no files).
+   then `clove list -C <root>/<repo> --json` (clones) and
+   `git worktree list --porcelain` (every linked worktree, including plain
+   ones made before clove). Records whose folder is gone are cleared with
+   `git worktree prune -v` (records only, no files).
 2. **Classify** each linked worktree. Propose removal only when all of these hold:
    - `git status --porcelain` is empty (no changes, no untracked files);
    - HEAD has landed: it is an ancestor of a deploy branch from the reference
@@ -155,7 +171,8 @@ live. Main checkouts are never touched.
    the keep list with reasons, and the LOG entries and Repos-table edits that
    follow from the removals. Ask: remove all proposed / choose which / none.
 4. **Remove.** Re-check clean and the same HEAD right before each
-   `git -C <root>/<repo> worktree remove <worktree>`. Never `--force`.
+   `clove remove -C <root>/<repo> --keep-branch <clone name>` (for a plain
+   git worktree, its path; clove removes those too). Never `--force` or `--purge`.
    Branches are kept.
 5. **Report**: what was removed, what was kept and why, and which workstreams
    now have no worktrees or only merged ones: offer `close` for those. Add a
@@ -175,8 +192,9 @@ live. Main checkouts are never touched.
 3. Propose, as separate items the user can accept or skip: the final LOG entry
    (what shipped, where, what's open), ticket close-out with the `ticket` skill
    if the ticket is done, the `artifacts/` deletions from step 2, the worktree
-   removals, whether to delete the branches (default: keep), and the move to
-   the archive.
+   removals (`clove remove -C <root>/<repo> --keep-branch <clone name>`; drop
+   `--keep-branch` only if the user chose to delete the branch), whether to
+   delete the branches (default: keep), and the move to the archive.
 4. On approval run the accepted items, then move the context to
    `<ws>/_archive/<slug>/` (`CLAUDE.md`, `LOG.md`, `artifacts/`; the now-empty
    `repos/` goes).
@@ -197,5 +215,7 @@ These are written into each brief so the session there follows them:
   background is needed.
 - Commits happen inside `repos/<repo>/` on the workstream branch, under that
   repo's rules.
+- Any further worktree is a clove clone (`clove new … --path`), never
+  `git worktree add`.
 - When a PR merges, offer to remove its worktree. When the ticket is closed,
   offer to close the workstream.
